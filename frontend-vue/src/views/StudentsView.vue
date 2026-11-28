@@ -1,9 +1,10 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useManagementStore } from '../stores/management'
 
-// Existing Express backend
-const API_URL = 'http://localhost:3000'
+// Connect to shared Pinia store
+const managementStore = useManagementStore()
 
 // Reactive state
 const searchName = ref('')
@@ -20,7 +21,10 @@ const loading = ref(false)
 const message = ref('')
 const error = ref('')
 
-// Search for a student
+// =====================================
+// SEARCH STUDENT
+// =====================================
+
 async function searchStudent() {
   message.value = ''
   error.value = ''
@@ -34,23 +38,13 @@ async function searchStudent() {
   loading.value = true
 
   try {
-    const response = await fetch(`${API_URL}/find-student`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        name: searchName.value.trim()
-      })
-    })
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      throw new Error(data.error || 'Student not found.')
-    }
+    // Search using Pinia
+    const data = await managementStore.findStudent(
+      searchName.value.trim()
+    )
 
     student.value = data
+
     message.value = 'Student found successfully.'
   } catch (err) {
     error.value = err.message
@@ -59,7 +53,10 @@ async function searchStudent() {
   }
 }
 
-// Add a new student
+// =====================================
+// ADD STUDENT
+// =====================================
+
 async function addStudent() {
   message.value = ''
   error.value = ''
@@ -79,24 +76,16 @@ async function addStudent() {
   loading.value = true
 
   try {
-    const response = await fetch(`${API_URL}/add-student`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(values)
-    })
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      throw new Error(data.error || 'Failed to add student.')
-    }
+    // Add student using Pinia
+    const data = await managementStore.addStudent(values)
 
     message.value = 'Student added successfully!'
+
+    // Display newly added student
     student.value = data.student
     searchName.value = values.name
 
+    // Reset form
     newStudent.value = {
       name: '',
       id: '',
@@ -110,7 +99,10 @@ async function addStudent() {
   }
 }
 
-// Delete the displayed student
+// =====================================
+// DELETE STUDENT
+// =====================================
+
 async function deleteStudent() {
   if (!student.value) return
 
@@ -125,23 +117,14 @@ async function deleteStudent() {
   loading.value = true
 
   try {
-    const response = await fetch(`${API_URL}/delete-student`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        name: student.value.name
-      })
-    })
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      throw new Error(data.error || 'Failed to delete student.')
-    }
+    // Delete using Pinia
+    await managementStore.deleteStudent(
+      student.value.name
+    )
 
     message.value = 'Student deleted successfully.'
+
+    // Clear the displayed student
     student.value = null
   } catch (err) {
     error.value = err.message
@@ -170,7 +153,10 @@ async function deleteStudent() {
           required
         />
 
-        <button type="submit" :disabled="loading">
+        <button
+          type="submit"
+          :disabled="loading"
+        >
           Search
         </button>
       </form>
@@ -180,8 +166,12 @@ async function deleteStudent() {
     <div class="section">
       <h3>Add a Student</h3>
 
-      <form @submit.prevent="addStudent" class="student-form">
+      <form
+        @submit.prevent="addStudent"
+        class="student-form"
+      >
         <label for="studentName">Name:</label>
+
         <input
           id="studentName"
           v-model="newStudent.name"
@@ -190,6 +180,7 @@ async function deleteStudent() {
         />
 
         <label for="studentId">ID:</label>
+
         <input
           id="studentId"
           v-model="newStudent.id"
@@ -198,6 +189,7 @@ async function deleteStudent() {
         />
 
         <label for="studentPhone">Phone:</label>
+
         <input
           id="studentPhone"
           v-model="newStudent.phone"
@@ -206,6 +198,7 @@ async function deleteStudent() {
         />
 
         <label for="studentZip">ZIP:</label>
+
         <input
           id="studentZip"
           v-model="newStudent.zip"
@@ -213,20 +206,33 @@ async function deleteStudent() {
           required
         />
 
-        <button type="submit" :disabled="loading">
+        <button
+          type="submit"
+          :disabled="loading"
+        >
           Add Student
         </button>
       </form>
     </div>
 
-    <!-- Feedback -->
-    <p v-if="loading" role="status">Loading...</p>
+    <!-- Feedback Messages -->
+    <p v-if="loading" role="status">
+      Loading...
+    </p>
 
-    <p v-if="message" class="success" role="status">
+    <p
+      v-if="message"
+      class="success"
+      role="status"
+    >
       {{ message }}
     </p>
 
-    <p v-if="error" class="error" role="alert">
+    <p
+      v-if="error"
+      class="error"
+      role="alert"
+    >
       {{ error }}
     </p>
 
@@ -251,6 +257,7 @@ async function deleteStudent() {
             <td>{{ student.id }}</td>
             <td>{{ student.phone }}</td>
             <td>{{ student.zip }}</td>
+
             <td>
               <button
                 type="button"
@@ -264,7 +271,9 @@ async function deleteStudent() {
         </tbody>
       </table>
 
-      <p v-else>No student selected.</p>
+      <p v-else>
+        No student selected.
+      </p>
     </div>
   </section>
 </template>

@@ -5,8 +5,10 @@ node_modules/
 # Ignore generated production files
 dist/
 
-# Ignore local development settings
-.env.local
+# Ignore local environment settings
+.env
+.env.*
+!.env.example
 
 # Ignore npm debug logs
 npm-debug.log*
