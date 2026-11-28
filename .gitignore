@@ -1,0 +1,12 @@
+
+# Ignore installed dependencies
+node_modules/
+
+# Ignore generated production files
+dist/
+
+# Ignore local development settings
+.env.local
+
+# Ignore npm debug logs
+npm-debug.log*
