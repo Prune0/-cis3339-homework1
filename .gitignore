@@ -1,14 +1,13 @@
 
-# Ignore installed dependencies
+# Installed dependencies
 node_modules/
 
-# Ignore generated production files
+# Generated Vue production build
 dist/
 
-# Ignore local environment settings
-.env
-.env.*
-!.env.example
+# Local-only environment overrides
+.env.local
+.env.*.local
 
-# Ignore npm debug logs
+# Debug logs
 npm-debug.log*
